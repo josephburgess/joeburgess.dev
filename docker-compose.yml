@@ -12,12 +12,9 @@ services:
       - BREEZE_API_URL=http://breeze:8080
     volumes:
       - ./static:/app/static
-    ports:
-      - "8081:8081"
     networks:
-      - joeburgess-network
+      - edge
 
 networks:
-  joeburgess-network:
-    name: joeburgess-network
+  edge:
     external: true

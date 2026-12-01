@@ -26,7 +26,7 @@ jobs:
           username: ${{ secrets.DO_USERNAME }}
           key: ${{ secrets.DO_SSH_KEY }}
           port: 22
-          script: rm -rf /var/www/joeburgess-dev && mkdir -p /var/www/joeburgess-dev
+          script: find /srv/joeburgess-dev -mindepth 1 -delete
 
       - name: Copy files to server
         uses: appleboy/scp-action@v0.1.7
@@ -36,7 +36,7 @@ jobs:
           key: ${{ secrets.DO_SSH_KEY }}
           port: 22
           source: "./,!.git/,!tmp/"
-          target: "/var/www/joeburgess-dev"
+          target: "/srv/joeburgess-dev"
 
       - name: Write .env file
         uses: appleboy/ssh-action@v1.2.1
@@ -45,7 +45,7 @@ jobs:
           username: ${{ secrets.DO_USERNAME }}
           key: ${{ secrets.DO_SSH_KEY }}
           port: 22
-          script: echo "BREEZE_API_KEY=${{ secrets.BREEZE_API_KEY }}" > /var/www/joeburgess-dev/.env
+          script: echo "BREEZE_API_KEY=${{ secrets.BREEZE_API_KEY }}" > /srv/joeburgess-dev/.env
 
       - name: Deploy Docker container
         uses: appleboy/ssh-action@v1.2.1
@@ -55,5 +55,7 @@ jobs:
           key: ${{ secrets.DO_SSH_KEY }}
           port: 22
           script: |
-            cd /var/www/joeburgess-dev
+            cd /srv/joeburgess-dev
             docker compose up -d --build
+            cp site.caddy /srv/sites/joeburgess.caddy
+            docker exec gesso-caddy-1 caddy reload --config /etc/caddy/Caddyfile
