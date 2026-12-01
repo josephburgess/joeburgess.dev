@@ -1,0 +1,8 @@
+joeburgess.dev {
+	encode zstd gzip
+	reverse_proxy joeburgess:8081
+}
+
+www.joeburgess.dev {
+	redir https://joeburgess.dev{uri} permanent
+}
