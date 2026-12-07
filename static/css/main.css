@@ -285,6 +285,41 @@ h1 {
   color: var(--subtle);
 }
 
+.shell-input {
+  position: relative;
+  flex: 1;
+  display: flex;
+}
+
+/* fake block cursor until the real caret takes over */
+.cursor {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 0.6em;
+  height: 1.2em;
+  transform: translateY(-50%);
+  background: var(--rose);
+  pointer-events: none;
+  animation: blink 1s steps(1) infinite;
+}
+
+.shell-input:has(input:focus, input:not(:placeholder-shown)) .cursor {
+  display: none;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    animation: none;
+  }
+}
+
 .shell-line input {
   flex: 1;
   min-width: 0;
