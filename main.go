@@ -2,11 +2,13 @@ package main
 
 import (
 	"log"
+	"net/http"
 	"os"
 
 	"github.com/joho/godotenv"
 	"github.com/josephburgess/glogger"
 	"github.com/josephburgess/joeburgess.dev/internal/api"
+	"github.com/josephburgess/joeburgess.dev/internal/api/handlers"
 	"github.com/josephburgess/joeburgess.dev/internal/config"
 	"github.com/josephburgess/joeburgess.dev/internal/logging"
 	"github.com/josephburgess/joeburgess.dev/internal/services/github"
@@ -38,6 +40,7 @@ func main() {
 		Title:       "joeburgess.blog",
 		Description: "Joe Burgess personal blog",
 		BaseURL:     "https://joeburgess.dev",
+		NotFound:    http.HandlerFunc(handlers.NotFound),
 	})
 	if err != nil {
 		logging.Error("Failed to create blog", err)

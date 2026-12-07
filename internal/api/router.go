@@ -23,7 +23,7 @@ func Setup(tmplRenderer *templates.Renderer, dataUpdater *templates.DataUpdater,
 	mux.HandleFunc("GET /shuck/privacy", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "templates/shuck-privacy.html")
 	})
-	mux.HandleFunc("/", homeHandler.HandleNotFound)
+	mux.HandleFunc("/", handlers.NotFound)
 
 	if blog != nil {
 		blog.Mount(mux)

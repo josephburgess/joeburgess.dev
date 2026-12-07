@@ -7,13 +7,12 @@ import (
 	"testing"
 )
 
-func TestHandleNotFoundTruncatesLongPath(t *testing.T) {
+func TestNotFoundTruncatesLongPath(t *testing.T) {
 	t.Chdir("../../..")
-	handler := &HomeHandler{}
 
 	req := httptest.NewRequest("GET", "/"+strings.Repeat("a", 100), nil)
 	rr := httptest.NewRecorder()
-	handler.HandleNotFound(rr, req)
+	NotFound(rr, req)
 
 	if !strings.Contains(rr.Body.String(), "cd /"+strings.Repeat("a", 59)+"…") {
 		t.Errorf("body does not show the truncated path: %s", rr.Body.String())
@@ -23,9 +22,8 @@ func TestHandleNotFoundTruncatesLongPath(t *testing.T) {
 	}
 }
 
-func TestHandleNotFound(t *testing.T) {
+func TestNotFound(t *testing.T) {
 	t.Chdir("../../..")
-	handler := &HomeHandler{}
 
 	req, err := http.NewRequest("GET", "/nonexistent/<b>", nil)
 	if err != nil {
@@ -33,7 +31,7 @@ func TestHandleNotFound(t *testing.T) {
 	}
 
 	rr := httptest.NewRecorder()
-	handler.HandleNotFound(rr, req)
+	NotFound(rr, req)
 
 	if rr.Code != http.StatusNotFound {
 		t.Errorf("got status %d, want %d", rr.Code, http.StatusNotFound)

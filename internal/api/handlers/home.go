@@ -50,7 +50,7 @@ var notFoundTemplate = sync.OnceValues(func() (*template.Template, error) {
 	return template.ParseFiles("templates/404.html")
 })
 
-func (h *HomeHandler) HandleNotFound(w http.ResponseWriter, r *http.Request) {
+func NotFound(w http.ResponseWriter, r *http.Request) {
 	tmpl, err := notFoundTemplate()
 	if err != nil {
 		logging.Error("Failed to parse 404 template", err)
