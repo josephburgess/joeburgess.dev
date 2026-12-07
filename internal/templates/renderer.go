@@ -25,6 +25,7 @@ type PageData struct {
 	GithubRepos      []models.Repository
 	GitHubActivities []models.Activity
 	BlogPosts        []glogger.Post
+	MostActiveRepo   string
 	LastUpdated      string
 	Weather          *models.WeatherData
 }

@@ -101,7 +101,7 @@ func TestFetchActivity(t *testing.T) {
 	defer httpmock.DeactivateAndReset()
 
 	username := "testuser"
-	url := "https://api.github.com/users/testuser/events?per_page=10"
+	url := "https://api.github.com/users/testuser/events?per_page=100"
 
 	httpmock.RegisterResponder("GET", url,
 		httpmock.NewStringResponder(http.StatusOK, `[
@@ -130,7 +130,7 @@ func TestFetchActivityError(t *testing.T) {
 	defer httpmock.DeactivateAndReset()
 
 	username := "josephburgess"
-	url := "https://api.github.com/users/josephburgess/events?per_page=10"
+	url := "https://api.github.com/users/josephburgess/events?per_page=100"
 
 	httpmock.RegisterResponder("GET", url,
 		httpmock.NewStringResponder(http.StatusUnauthorized, `{"message": "Bad credentials"}`))

@@ -86,7 +86,7 @@ func (c *Client) FetchRepositories() ([]models.Repository, error) {
 }
 
 func (c *Client) FetchActivity() ([]models.Activity, error) {
-	url := fmt.Sprintf("https://api.github.com/users/%s/events?per_page=10", c.username)
+	url := fmt.Sprintf("https://api.github.com/users/%s/events?per_page=100", c.username)
 
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
@@ -128,10 +128,6 @@ func (c *Client) FetchActivity() ([]models.Activity, error) {
 	sort.Slice(activities, func(i, j int) bool {
 		return activities[i].CreatedAt.After(activities[j].CreatedAt)
 	})
-
-	if len(activities) > 6 {
-		activities = activities[:6]
-	}
 
 	return activities, nil
 }

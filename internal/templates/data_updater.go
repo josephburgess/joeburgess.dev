@@ -142,6 +142,10 @@ func (du *DataUpdater) Update() {
 		du.data.GithubRepos = repos
 	}
 	if activities != nil {
+		du.data.MostActiveRepo = models.MostActiveRepo(activities, time.Now())
+		if len(activities) > 6 {
+			activities = activities[:6]
+		}
 		du.data.GitHubActivities = activities
 	}
 	if weatherData != nil {
@@ -166,6 +170,7 @@ func (du *DataUpdater) copyData() PageData {
 		GithubRepos:      du.data.GithubRepos,
 		GitHubActivities: du.data.GitHubActivities,
 		BlogPosts:        du.data.BlogPosts,
+		MostActiveRepo:   du.data.MostActiveRepo,
 	}
 	if du.data.Weather != nil {
 		weatherCopy := *du.data.Weather

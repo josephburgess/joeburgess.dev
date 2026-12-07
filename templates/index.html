@@ -88,6 +88,14 @@
           <div class="who-text">
             <h1>Joe Burgess</h1>
             <p class="dim">Backend engineer · Python, Go · London</p>
+            {{ if .MostActiveRepo }}
+            <p class="week dim">
+              this week: mostly
+              <a href="https://github.com/{{ .MostActiveRepo }}"
+                >{{ index (split .MostActiveRepo "/") 1 }}</a
+              >
+            </p>
+            {{ end }}
           </div>
         </div>
 

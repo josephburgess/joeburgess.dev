@@ -66,3 +66,21 @@ func MapActivityAction(eventType string, p EventPayload) string {
 		return "worked on"
 	}
 }
+
+// MostActiveRepo gives the repo with the most pushes in the last 7 days
+func MostActiveRepo(activities []Activity, now time.Time) string {
+	pushes := map[string]int{}
+	for _, a := range activities {
+		if a.Type == "PushEvent" && now.Sub(a.CreatedAt) <= 7*24*time.Hour {
+			pushes[a.RepoName]++
+		}
+	}
+
+	best := ""
+	for _, a := range activities {
+		if pushes[a.RepoName] > pushes[best] {
+			best = a.RepoName
+		}
+	}
+	return best
+}
