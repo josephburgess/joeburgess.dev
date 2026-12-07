@@ -161,6 +161,32 @@
         </div>
       </section>
       {{ end }}
+
+      <section
+        class="shell"
+        {{ if .Weather }}
+        data-location="{{ toLower (index (split .Weather.Location ",") 0) }}"
+        data-temp="{{ printf "%.0f" .Weather.Temperature }}"
+        data-condition="{{ toLower .Weather.Condition }}"
+        {{ end }}
+      >
+        <div class="shell-out" aria-live="polite"></div>
+        <form class="shell-line">
+          <label for="shell-input"
+            ><span class="prompt-host">joe@joeburgess.dev</span>:<span
+              class="prompt-dir"
+              >~</span
+            >$</label
+          >
+          <input
+            id="shell-input"
+            placeholder="type help"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+        </form>
+      </section>
     </main>
 
     <footer class="statusbar">
@@ -189,5 +215,6 @@
     </footer>
 
     <script src="/static/js/theme.js"></script>
+    <script src="/static/js/shell.js"></script>
   </body>
 </html>

@@ -254,6 +254,55 @@ h1 {
   color: var(--iris);
 }
 
+/* prompt */
+
+.shell {
+  gap: 4px;
+  font-size: 14px;
+}
+
+.shell-out p {
+  white-space: pre-wrap;
+}
+
+.shell-out .err {
+  color: var(--love);
+}
+
+.shell-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--overlay);
+}
+
+.shell-line:focus-within {
+  border-color: var(--rose);
+}
+
+.shell-line label {
+  flex-shrink: 0;
+  color: var(--subtle);
+}
+
+.shell-line input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  caret-color: var(--rose);
+}
+
+body.allcaps {
+  text-transform: uppercase;
+}
+
 /* status bar */
 
 .statusbar {
