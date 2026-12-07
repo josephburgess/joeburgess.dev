@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/joho/godotenv"
+	"github.com/josephburgess/glogger"
 	"github.com/josephburgess/joeburgess.dev/internal/api"
 	"github.com/josephburgess/joeburgess.dev/internal/config"
 	"github.com/josephburgess/joeburgess.dev/internal/logging"
@@ -28,10 +29,23 @@ func main() {
 	githubService := github.NewClient(cfg.GithubUsername)
 	weatherService := weather.NewClient(cfg.WeatherAPIKey)
 
+	blog, err := glogger.New(glogger.Config{
+		ContentDir:  "content/posts",
+		URLPrefix:   "/blog",
+		Theme:       glogger.ThemeRosePine,
+		Title:       "joeburgess.blog",
+		Description: "Joe Burgess personal blog",
+		BaseURL:     "https://joeburgess.dev",
+	})
+	if err != nil {
+		logging.Error("Failed to create blog", err)
+	}
+
 	tmplRenderer := templates.NewRenderer()
 	dataUpdater := templates.NewDataUpdater(
 		githubService,
 		weatherService,
+		blog,
 		cfg.WeatherLocation,
 		cfg.ProfileImage,
 		cfg.GithubURL,
@@ -42,7 +56,7 @@ func main() {
 
 	dataUpdater.Update()
 
-	r := api.Setup(tmplRenderer, dataUpdater)
+	r := api.Setup(tmplRenderer, dataUpdater, blog)
 
 	logging.Info("Server starting on %s", cfg.ServerAddress)
 	if err := r.ListenAndServe(); err != nil {

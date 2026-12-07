@@ -11,7 +11,7 @@ import (
 	"github.com/josephburgess/joeburgess.dev/internal/templates"
 )
 
-func Setup(tmplRenderer *templates.Renderer, dataUpdater *templates.DataUpdater) *http.Server {
+func Setup(tmplRenderer *templates.Renderer, dataUpdater *templates.DataUpdater, blog *glogger.Blog) *http.Server {
 	mux := http.NewServeMux()
 
 	homeHandler := handlers.NewHomeHandler(tmplRenderer, dataUpdater)
@@ -25,17 +25,7 @@ func Setup(tmplRenderer *templates.Renderer, dataUpdater *templates.DataUpdater)
 	})
 	mux.HandleFunc("/", homeHandler.HandleNotFound)
 
-	blog, err := glogger.New(glogger.Config{
-		ContentDir:  "content/posts",
-		URLPrefix:   "/blog",
-		Theme:       glogger.ThemeRosePine,
-		Title:       "joeburgess.blog",
-		Description: "Joe Burgess personal blog",
-		BaseURL:     "https://joeburgess.dev",
-	})
-	if err != nil {
-		logging.Error("Failed to create blog", err)
-	} else {
+	if blog != nil {
 		blog.Mount(mux)
 	}
 

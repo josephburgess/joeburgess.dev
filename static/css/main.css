@@ -213,6 +213,20 @@ h1 {
   color: var(--subtle);
 }
 
+/* blog */
+
+.posts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.post {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
 /* activity */
 
 .log {

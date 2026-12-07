@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/josephburgess/glogger"
 	"github.com/josephburgess/joeburgess.dev/internal/logging"
 	"github.com/josephburgess/joeburgess.dev/internal/models"
 )
@@ -23,6 +24,7 @@ type PageData struct {
 	IsDarkMode       bool
 	GithubRepos      []models.Repository
 	GitHubActivities []models.Activity
+	BlogPosts        []glogger.Post
 	LastUpdated      string
 	Weather          *models.WeatherData
 }

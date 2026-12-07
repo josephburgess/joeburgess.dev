@@ -4,6 +4,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/josephburgess/glogger"
 	"github.com/josephburgess/joeburgess.dev/internal/logging"
 	"github.com/josephburgess/joeburgess.dev/internal/models"
 	"github.com/josephburgess/joeburgess.dev/internal/services/github"
@@ -15,6 +16,7 @@ type DataUpdater struct {
 	data            *PageData
 	githubService   *github.Client
 	weatherService  *weather.Client
+	blog            *glogger.Blog
 	weatherLocation string
 	lastUpdated     time.Time
 	maxAge          time.Duration
@@ -24,6 +26,7 @@ type DataUpdater struct {
 func NewDataUpdater(
 	githubService *github.Client,
 	weatherService *weather.Client,
+	blog *glogger.Blog,
 	weatherLocation string,
 	profileImage string,
 	githubURL string,
@@ -41,6 +44,7 @@ func NewDataUpdater(
 		},
 		githubService:   githubService,
 		weatherService:  weatherService,
+		blog:            blog,
 		weatherLocation: weatherLocation,
 		maxAge:          1 * time.Hour,
 	}
@@ -122,6 +126,15 @@ func (du *DataUpdater) Update() {
 
 	wg.Wait()
 
+	// posts are already sorted newest first by glogger
+	var posts []glogger.Post
+	if du.blog != nil {
+		posts = du.blog.GetPosts()
+		if len(posts) > 5 {
+			posts = posts[:5]
+		}
+	}
+
 	du.mu.Lock()
 	defer du.mu.Unlock()
 
@@ -134,6 +147,7 @@ func (du *DataUpdater) Update() {
 	if weatherData != nil {
 		du.data.Weather = weatherData
 	}
+	du.data.BlogPosts = posts
 
 	now := time.Now()
 	du.data.LastUpdated = now.Format("Jan 02 2006 15:04:05")
@@ -151,6 +165,7 @@ func (du *DataUpdater) copyData() PageData {
 		LastUpdated:      du.data.LastUpdated,
 		GithubRepos:      du.data.GithubRepos,
 		GitHubActivities: du.data.GitHubActivities,
+		BlogPosts:        du.data.BlogPosts,
 	}
 	if du.data.Weather != nil {
 		weatherCopy := *du.data.Weather

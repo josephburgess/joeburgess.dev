@@ -123,6 +123,20 @@
       </section>
       {{ end }}
 
+      {{ if .BlogPosts }}
+      <section>
+        <h2>$ ls ~/blog</h2>
+        <div class="posts">
+          {{ range .BlogPosts }}
+          <a href="/blog/{{ .Slug }}" class="post">
+            <span class="dim">{{ .PublishDate.Format "2006-01-02" }}</span>
+            <span>{{ .Title }}</span>
+          </a>
+          {{ end }}
+        </div>
+      </section>
+      {{ end }}
+
       {{ if .GitHubActivities }}
       <section>
         <h2>$ git log --all --oneline -n 6</h2>
