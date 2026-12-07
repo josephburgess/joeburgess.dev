@@ -2,8 +2,11 @@
 package handlers
 
 import (
+	"html/template"
 	"net/http"
+	"sync"
 
+	"github.com/josephburgess/joeburgess.dev/internal/logging"
 	"github.com/josephburgess/joeburgess.dev/internal/templates"
 )
 
@@ -43,8 +46,27 @@ func (h *HomeHandler) HandleUpdateData(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte("Data update triggered"))
 }
 
+var notFoundTemplate = sync.OnceValues(func() (*template.Template, error) {
+	return template.ParseFiles("templates/404.html")
+})
+
 func (h *HomeHandler) HandleNotFound(w http.ResponseWriter, r *http.Request) {
+	tmpl, err := notFoundTemplate()
+	if err != nil {
+		logging.Error("Failed to parse 404 template", err)
+		http.Error(w, "404 page not found", http.StatusNotFound)
+		return
+	}
+
+	// the path is echoed back, so keep crafted urls from filling the page
+	path := r.URL.Path
+	if runes := []rune(path); len(runes) > 60 {
+		path = string(runes[:60]) + "…"
+	}
+
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(http.StatusNotFound)
-	http.ServeFile(w, r, "templates/404.html")
+	if err := tmpl.Execute(w, path); err != nil {
+		logging.Error("Failed to render 404 template", err)
+	}
 }

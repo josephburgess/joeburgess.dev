@@ -384,36 +384,42 @@ body.allcaps {
 
 /* 404 */
 
-.error-container {
-    text-align: center;
-    padding: 2rem;
+.notfound p,
+.notfound h1 {
+  overflow-wrap: anywhere;
 }
 
-.error-code {
-    font-size: 6rem;
-    font-weight: 500;
-    color: var(--muted);
-    margin: 0;
-    line-height: 1;
+.notfound h1 {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
 }
 
-.error-msg {
-    font-size: 1.2rem;
-    color: var(--secondary);
-    margin: 1rem 0 2rem;
+.notfound .err {
+  color: var(--love);
 }
 
-.home-link {
-    color: var(--iris);
-    text-decoration: none;
-    font-size: 1rem;
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--overlay);
-    border-radius: 6px;
-    transition: all 0.2s ease;
+.notfound .again {
+  margin-top: 1.6em;
 }
 
-.home-link:hover {
-    background: var(--overlay);
-    color: var(--rose);
+.ls a {
+  display: grid;
+  grid-template-columns: 10ch 1fr;
+  align-items: center;
+  min-height: 44px;
+}
+
+.ls-dir {
+  color: var(--iris);
+}
+
+@media (min-width: 600px) {
+  .notfound {
+    padding-top: 160px;
+  }
+}
+
+.seg-404 {
+  background: var(--love);
 }
