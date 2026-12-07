@@ -8,6 +8,7 @@ import (
 	"github.com/josephburgess/joeburgess.dev/internal/logging"
 	"github.com/josephburgess/joeburgess.dev/internal/models"
 	"github.com/josephburgess/joeburgess.dev/internal/services/github"
+	"github.com/josephburgess/joeburgess.dev/internal/services/spotify"
 	"github.com/josephburgess/joeburgess.dev/internal/services/weather"
 )
 
@@ -16,6 +17,7 @@ type DataUpdater struct {
 	data            *PageData
 	githubService   *github.Client
 	weatherService  *weather.Client
+	spotifyService  *spotify.Client
 	blog            *glogger.Blog
 	weatherLocation string
 	lastUpdated     time.Time
@@ -26,6 +28,7 @@ type DataUpdater struct {
 func NewDataUpdater(
 	githubService *github.Client,
 	weatherService *weather.Client,
+	spotifyService *spotify.Client,
 	blog *glogger.Blog,
 	weatherLocation string,
 	profileImage string,
@@ -44,6 +47,7 @@ func NewDataUpdater(
 		},
 		githubService:   githubService,
 		weatherService:  weatherService,
+		spotifyService:  spotifyService,
 		blog:            blog,
 		weatherLocation: weatherLocation,
 		maxAge:          1 * time.Hour,
@@ -87,9 +91,10 @@ func (du *DataUpdater) Update() {
 		repos        []models.Repository
 		activities   []models.Activity
 		weatherData  *models.WeatherData
+		lastPlayed   *models.Track
 	)
 
-	wg.Add(3)
+	wg.Add(4)
 
 	go func() {
 		defer wg.Done()
@@ -124,6 +129,16 @@ func (du *DataUpdater) Update() {
 		weatherData = w
 	}()
 
+	go func() {
+		defer wg.Done()
+		t, err := du.spotifyService.FetchLastPlayed()
+		if err != nil {
+			logging.Error("Failed to fetch spotify last played", err)
+			return
+		}
+		lastPlayed = t
+	}()
+
 	wg.Wait()
 
 	// posts are already sorted newest first by glogger
@@ -151,6 +166,9 @@ func (du *DataUpdater) Update() {
 	if weatherData != nil {
 		du.data.Weather = weatherData
 	}
+	if lastPlayed != nil {
+		du.data.LastPlayed = lastPlayed
+	}
 	du.data.BlogPosts = posts
 
 	now := time.Now()
@@ -175,6 +193,10 @@ func (du *DataUpdater) copyData() PageData {
 	if du.data.Weather != nil {
 		weatherCopy := *du.data.Weather
 		d.Weather = &weatherCopy
+	}
+	if du.data.LastPlayed != nil {
+		lastPlayedCopy := *du.data.LastPlayed
+		d.LastPlayed = &lastPlayedCopy
 	}
 	return d
 }

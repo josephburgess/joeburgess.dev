@@ -10,6 +10,7 @@ import (
 	"github.com/josephburgess/joeburgess.dev/internal/config"
 	"github.com/josephburgess/joeburgess.dev/internal/logging"
 	"github.com/josephburgess/joeburgess.dev/internal/services/github"
+	"github.com/josephburgess/joeburgess.dev/internal/services/spotify"
 	"github.com/josephburgess/joeburgess.dev/internal/services/weather"
 	"github.com/josephburgess/joeburgess.dev/internal/templates"
 )
@@ -28,6 +29,7 @@ func main() {
 
 	githubService := github.NewClient(cfg.GithubUsername)
 	weatherService := weather.NewClient(cfg.WeatherAPIKey)
+	spotifyService := spotify.NewClient(cfg.SpotifyClientID, cfg.SpotifyClientSecret, cfg.SpotifyRefreshToken)
 
 	blog, err := glogger.New(glogger.Config{
 		ContentDir:  "content/posts",
@@ -45,6 +47,7 @@ func main() {
 	dataUpdater := templates.NewDataUpdater(
 		githubService,
 		weatherService,
+		spotifyService,
 		blog,
 		cfg.WeatherLocation,
 		cfg.ProfileImage,

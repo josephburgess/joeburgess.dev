@@ -173,6 +173,12 @@
             "%.0f" .Weather.Temperature }}°C {{ toLower .Weather.Condition
             }}</span
           >
+          {{ end }} {{ if .LastPlayed }}
+          <a href="{{ .LastPlayed.URL }}" class="seg-key seg-spotify">spotify</a>
+          <span class="seg-val"
+            >last played {{ .LastPlayed.Name }}{{ if .LastPlayed.Artist }} ·
+            {{ .LastPlayed.Artist }}{{ end }}</span
+          >
           {{ end }}
         </div>
         <span class="dim"

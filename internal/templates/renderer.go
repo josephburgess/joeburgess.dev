@@ -28,6 +28,7 @@ type PageData struct {
 	MostActiveRepo   string
 	LastUpdated      string
 	Weather          *models.WeatherData
+	LastPlayed       *models.Track
 }
 
 type Renderer struct {

@@ -39,6 +39,12 @@ I added a widget mainly because I wanted to integrate it with [breeze](https://g
 
 The weather widget requires a `BREEZE_API_KEY`. Without one it's simply hidden. You can get a key via [gust](https://github.com/josephburgess/gust) or use your own OpenWeatherMap key pointed at a local breeze instance.
 
+## Spotify
+
+The status bar shows my last played track. Without `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPOTIFY_REFRESH_TOKEN` set it will be hidden.
+
+To get the refresh token, create a Spotify app (dev mode needs Premium) with the redirect URI `http://127.0.0.1:8888/callback`. Then run the auth code flow once by hand with the `user-read-recently-played` scope.
+
 ## Blog
 
 The site now includes a blog powered by [glogger](https://github.com/josephburgess/glogger), a lightweight blog engine package I built in go. It supports simple markdown content (no database), multiple themes, and simple integration with existing go sites.
