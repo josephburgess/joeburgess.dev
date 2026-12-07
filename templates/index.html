@@ -128,14 +128,12 @@
         <h2>$ git log --all --oneline -n 6</h2>
         <div class="log">
           {{ range .GitHubActivities }}
-          <p>
-            <span
-              >{{ .Action }}
-              <a href="{{ .URL }}" target="_blank" rel="noopener"
-                >{{ .RepoName }}</a
-              ></span
+          <p class="log-row">
+            <span class="dim">{{ timeSince .CreatedAt }}</span>
+            <a href="{{ .URL }}" target="_blank" rel="noopener"
+              >{{ index (split .RepoName "/") 1 }}</a
             >
-            <span class="dim">({{ timeSince .CreatedAt }})</span>
+            <span>{{ .Action }}</span>
           </p>
           {{ end }}
         </div>

@@ -222,10 +222,10 @@ h1 {
   font-size: 14px;
 }
 
-.log p {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
+.log-row {
+  display: grid;
+  grid-template-columns: 72px 150px 1fr;
+  gap: 16px;
 }
 
 .log a {

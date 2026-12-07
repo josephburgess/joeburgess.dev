@@ -115,26 +115,15 @@ func formatDate(t time.Time) string {
 }
 
 func timeSince(t time.Time) string {
-	now := time.Now()
-	diff := now.Sub(t)
-
-	if diff.Hours() < 24 {
-		hours := int(diff.Hours())
-		if hours < 1 {
-			minutes := int(diff.Minutes())
-			if minutes < 1 {
-				return "just now"
-			}
-			return fmt.Sprintf("%d minutes ago", minutes)
-		}
-		return fmt.Sprintf("%d hours ago", hours)
-	} else if diff.Hours() < 48 {
-		return "yesterday"
-	} else if diff.Hours() < 24*7 {
-		return fmt.Sprintf("%d days ago", int(diff.Hours()/24))
-	} else if diff.Hours() < 24*30 {
-		return fmt.Sprintf("%d weeks ago", int(diff.Hours()/(24*7)))
-	} else {
+	diff := time.Since(t)
+	switch {
+	case diff < time.Hour:
+		return fmt.Sprintf("%dm ago", int(diff.Minutes()))
+	case diff < 24*time.Hour:
+		return fmt.Sprintf("%dh ago", int(diff.Hours()))
+	case diff < 30*24*time.Hour:
+		return fmt.Sprintf("%dd ago", int(diff.Hours()/24))
+	default:
 		return t.Format("Jan 02")
 	}
 }

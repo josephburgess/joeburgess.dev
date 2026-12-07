@@ -27,13 +27,14 @@ func TestFetchRepositories(t *testing.T) {
 	defer httpmock.DeactivateAndReset()
 
 	username := "testuser"
-	url := "https://api.github.com/users/testuser/repos?sort=updated&per_page=10"
+	url := "https://api.github.com/users/testuser/repos?sort=pushed&per_page=100"
 
 	httpmock.RegisterResponder("GET", url,
 		httpmock.NewStringResponder(http.StatusOK, `[
-			{"name": "homebrew-formulae", "description": "Homebrew Formulae", "updated_at": "2023-01-03T00:00:00Z"},
-			{"name": "repo1", "description": "Test Repo 1", "updated_at": "2023-01-01T00:00:00Z"},
-			{"name": "repo2", "description": "Test Repo 2", "updated_at": "2023-01-02T00:00:00Z"}
+			{"name": "homebrew-formulae", "description": "Homebrew Formulae", "pushed_at": "2023-01-03T00:00:00Z"},
+			{"name": "forked", "description": "A fork", "pushed_at": "2023-01-04T00:00:00Z", "fork": true},
+			{"name": "repo1", "description": "Test Repo 1", "pushed_at": "2023-01-01T00:00:00Z"},
+			{"name": "repo2", "description": "Test Repo 2", "pushed_at": "2023-01-02T00:00:00Z"}
 		]`))
 
 	client := NewClient(username)
@@ -46,12 +47,33 @@ func TestFetchRepositories(t *testing.T) {
 	assert.NotNil(t, repos)
 	assert.Len(t, repos, 2)
 
-	for _, repo := range repos {
-		assert.NotEqual(t, "homebrew-formulae", repo.Name)
-	}
-
 	assert.Equal(t, "repo2", repos[0].Name)
 	assert.Equal(t, "repo1", repos[1].Name)
+}
+
+func TestFetchRepositoriesKeepsMostStarred(t *testing.T) {
+	httpmock.Activate()
+	defer httpmock.DeactivateAndReset()
+
+	url := "https://api.github.com/users/testuser/repos?sort=pushed&per_page=100"
+
+	httpmock.RegisterResponder("GET", url,
+		httpmock.NewStringResponder(http.StatusOK, `[
+			{"name": "r1", "pushed_at": "2023-01-07T00:00:00Z"},
+			{"name": "r2", "pushed_at": "2023-01-06T00:00:00Z"},
+			{"name": "r3", "pushed_at": "2023-01-05T00:00:00Z"},
+			{"name": "r4", "pushed_at": "2023-01-04T00:00:00Z"},
+			{"name": "r5", "pushed_at": "2023-01-03T00:00:00Z"},
+			{"name": "r6", "pushed_at": "2023-01-02T00:00:00Z"},
+			{"name": "starred", "pushed_at": "2022-01-01T00:00:00Z", "stargazers_count": 71}
+		]`))
+
+	repos, err := NewClient("testuser").FetchRepositories()
+
+	assert.NoError(t, err)
+	assert.Len(t, repos, 6)
+	assert.Equal(t, "r5", repos[4].Name)
+	assert.Equal(t, "starred", repos[5].Name)
 }
 
 func TestFetchRepositoriesError(t *testing.T) {
@@ -59,7 +81,7 @@ func TestFetchRepositoriesError(t *testing.T) {
 	defer httpmock.DeactivateAndReset()
 
 	username := "testuser"
-	url := "https://api.github.com/users/testuser/repos?sort=updated&per_page=10"
+	url := "https://api.github.com/users/testuser/repos?sort=pushed&per_page=100"
 
 	httpmock.RegisterResponder("GET", url,
 		httpmock.NewStringResponder(http.StatusUnauthorized, `{"message": "Bad credentials"}`))
@@ -83,8 +105,10 @@ func TestFetchActivity(t *testing.T) {
 
 	httpmock.RegisterResponder("GET", url,
 		httpmock.NewStringResponder(http.StatusOK, `[
-			{"type": "PushEvent", "repo": {"name": "testuser/repo1"}, "created_at": "2023-01-01T00:00:00Z"},
-			{"type": "WatchEvent", "repo": {"name": "testuser/repo2"}, "created_at": "2023-01-02T00:00:00Z"}
+			{"type": "PushEvent", "repo": {"name": "testuser/repo1"}, "created_at": "2023-01-01T00:00:00Z", "payload": {"ref": "refs/heads/main"}},
+			{"type": "PullRequestEvent", "repo": {"name": "testuser/repo2"}, "created_at": "2023-01-03T00:00:00Z", "payload": {"action": "merged", "number": 8}},
+			{"type": "CreateEvent", "repo": {"name": "testuser/repo1"}, "created_at": "2023-01-02T00:00:00Z", "payload": {"ref_type": "branch", "ref": "feature"}},
+			{"type": "CreateEvent", "repo": {"name": "testuser/repo3"}, "created_at": "2022-12-31T00:00:00Z", "payload": {"ref_type": "repository", "ref": null}}
 		]`))
 
 	client := NewClient(username)
@@ -94,12 +118,11 @@ func TestFetchActivity(t *testing.T) {
 	assert.Equal(t, 1, callCount["GET "+url])
 
 	assert.NoError(t, err)
-	assert.NotNil(t, activities)
-	assert.Len(t, activities, 2)
-	assert.Equal(t, "PushEvent", activities[0].Type)
-	assert.Equal(t, "pushed commits to", activities[0].Action)
-	assert.Equal(t, "WatchEvent", activities[1].Type)
-	assert.Equal(t, "starred", activities[1].Action)
+	assert.Len(t, activities, 4)
+	assert.Equal(t, "merged #8", activities[0].Action)
+	assert.Equal(t, "new branch feature", activities[1].Action)
+	assert.Equal(t, "push to main", activities[2].Action)
+	assert.Equal(t, "created", activities[3].Action)
 }
 
 func TestFetchActivityError(t *testing.T) {
