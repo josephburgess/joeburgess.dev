@@ -3,6 +3,7 @@ package api
 
 import (
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/josephburgess/glogger"
@@ -29,8 +30,15 @@ func Setup(tmplRenderer *templates.Renderer, dataUpdater *templates.DataUpdater,
 		blog.Mount(mux)
 	}
 
-	fs := http.FileServer(http.Dir("static"))
-	mux.Handle("/static/", http.StripPrefix("/static/", fs))
+	static := http.StripPrefix("/static/", http.FileServer(http.Dir("static")))
+	mux.HandleFunc("/static/", func(w http.ResponseWriter, r *http.Request) {
+		// no directory listings
+		if strings.HasSuffix(r.URL.Path, "/") {
+			handlers.NotFound(w, r)
+			return
+		}
+		static.ServeHTTP(w, r)
+	})
 
 	handler := logging.Middleware(mux)
 

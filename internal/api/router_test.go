@@ -11,6 +11,30 @@ import (
 	"github.com/josephburgess/joeburgess.dev/internal/logging"
 )
 
+func TestStaticDirectoryIsNotListed(t *testing.T) {
+	t.Chdir("../..")
+	logging.NewLogger()
+	handler := Setup(nil, nil, nil).Handler
+
+	for _, path := range []string{"/static/", "/static/css/"} {
+		rr := httptest.NewRecorder()
+		handler.ServeHTTP(rr, httptest.NewRequest("GET", path, nil))
+
+		if rr.Code != http.StatusNotFound {
+			t.Errorf("%s: got status %d, want %d", path, rr.Code, http.StatusNotFound)
+		}
+		if strings.Contains(rr.Body.String(), "<pre>") {
+			t.Errorf("%s: body lists files", path)
+		}
+	}
+
+	rr := httptest.NewRecorder()
+	handler.ServeHTTP(rr, httptest.NewRequest("GET", "/static/css/main.css", nil))
+	if rr.Code != http.StatusOK {
+		t.Errorf("main.css: got status %d, want %d", rr.Code, http.StatusOK)
+	}
+}
+
 func TestUnknownBlogPostShowsSite404(t *testing.T) {
 	t.Chdir("../..")
 	logging.NewLogger()
