@@ -20,9 +20,6 @@ type DataUpdater struct {
 	spotifyService  *spotify.Client
 	blog            *glogger.Blog
 	weatherLocation string
-	lastUpdated     time.Time
-	maxAge          time.Duration
-	updating        sync.Mutex
 }
 
 func NewDataUpdater(
@@ -50,39 +47,13 @@ func NewDataUpdater(
 		spotifyService:  spotifyService,
 		blog:            blog,
 		weatherLocation: weatherLocation,
-		maxAge:          1 * time.Hour,
 	}
 }
 
 func (du *DataUpdater) GetData() PageData {
 	du.mu.RLock()
-	stale := time.Since(du.lastUpdated) > du.maxAge
-	data := du.copyData()
-	du.mu.RUnlock()
-
-	if stale {
-		go du.UpdateIfStale()
-	}
-
-	return data
-}
-
-// UpdateIfStale triggers an update only if one isn't already running.
-func (du *DataUpdater) UpdateIfStale() {
-	if !du.updating.TryLock() {
-		return
-	}
-	defer du.updating.Unlock()
-
-	du.mu.RLock()
-	fresh := time.Since(du.lastUpdated) <= du.maxAge
-	du.mu.RUnlock()
-
-	if fresh {
-		return
-	}
-
-	du.Update()
+	defer du.mu.RUnlock()
+	return du.copyData()
 }
 
 func (du *DataUpdater) Update() {
@@ -171,9 +142,7 @@ func (du *DataUpdater) Update() {
 	}
 	du.data.BlogPosts = posts
 
-	now := time.Now()
-	du.data.LastUpdated = now.Format("Jan 02 2006 15:04:05")
-	du.lastUpdated = now
+	du.data.LastUpdated = time.Now().Format("Jan 02 2006 15:04:05")
 }
 
 func (du *DataUpdater) copyData() PageData {

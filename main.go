@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/joho/godotenv"
 	"github.com/josephburgess/glogger"
@@ -61,6 +62,11 @@ func main() {
 	)
 
 	dataUpdater.Update()
+	go func() {
+		for range time.Tick(time.Hour) {
+			dataUpdater.Update()
+		}
+	}()
 
 	r := api.Setup(tmplRenderer, dataUpdater, blog)
 
