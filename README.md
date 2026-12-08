@@ -29,15 +29,15 @@ If for some reason you wanted to run it locally:
 ```bash
 git clone https://github.com/josephburgess/joeburgess.dev.git
 cd joeburgess.dev
-cp .env.example .env  # add your BREEZE_API_KEY if you want the weather widget
-go run main.go
+# optional: put BREEZE_API_KEY and the SPOTIFY_ keys in .env for the status bar
+go run main.go  # or DEV_MODE=1 air for hot reload
 ```
 
-## Weather Widget
+## Weather
 
-I added a widget mainly because I wanted to integrate it with [breeze](https://github.com/josephburgess/breeze), a lightweight API service I've set up for [gust](http://github.com/josephburgess/gust), another small project I'm working on. I am now based back home in London, so that's where it shows the weather for.
+I added the weather mainly because I wanted to integrate it with [breeze](https://github.com/josephburgess/breeze), a lightweight API service I've set up for [gust](http://github.com/josephburgess/gust), another small project I'm working on. I am now based back home in London, so that's where it shows the weather for.
 
-The weather widget requires a `BREEZE_API_KEY`. Without one it's simply hidden. You can get a key via [gust](https://github.com/josephburgess/gust) or use your own OpenWeatherMap key pointed at a local breeze instance.
+The weather requires a `BREEZE_API_KEY`. Without one it's simply hidden. You can get a key via [gust](https://github.com/josephburgess/gust) or use your own OpenWeatherMap key pointed at a local breeze instance.
 
 ## Spotify
 
@@ -51,7 +51,7 @@ The site now includes a blog powered by [glogger](https://github.com/josephburge
 
 ## Future Plans
 
-I'm quite interested to see if I can find a way (that doesn't suck) to update the weather widget dynamically depending where I am in the world! I also have a few things I want to add to [glogger](https://github.com/josephburgess/glogger) too - you can see the vague roadmap in the project's README.
+I'm quite interested to see if I can find a way (that doesn't suck) to update the weather dynamically depending where I am in the world! I also have a few things I want to add to [glogger](https://github.com/josephburgess/glogger) too - you can see the vague roadmap in the project's README.
 
 ## Contact
 
