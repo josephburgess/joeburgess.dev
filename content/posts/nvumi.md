@@ -81,4 +81,4 @@ x * y
 
 ## what's next
 
-Honestly nothing major! I'm pretty happy with where it is for now. The main thing is keeping an eye on neovim releases, since a breaking change in the api could take it out, but otherwise it does what I wanted it to do.
+Nothing major really... I'm pretty happy with where it is for now. The main thing is keeping an eye on neovim releases so it doesn't get nailed by a breaking change in the api, but otherwise it does what I wanted it to do.
