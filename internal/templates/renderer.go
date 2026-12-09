@@ -6,6 +6,7 @@ import (
 	"html/template"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -46,6 +47,7 @@ func NewRenderer() *Renderer {
 		"timeSince":  timeSince,
 		"toLower":    strings.ToLower,
 		"split":      strings.Split,
+		"goVersion":  runtime.Version,
 	}).ParseFiles(tmplPath)
 	if err != nil {
 		logging.Error("Error parsing template", err)
@@ -98,6 +100,7 @@ func (r *Renderer) watchTemplate() {
 				"timeSince":  timeSince,
 				"toLower":    strings.ToLower,
 				"split":      strings.Split,
+				"goVersion":  runtime.Version,
 			}).ParseFiles(r.tmplPath)
 			if err != nil {
 				logging.Error("Error reloading template", err)

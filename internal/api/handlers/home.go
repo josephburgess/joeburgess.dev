@@ -4,6 +4,7 @@ package handlers
 import (
 	"html/template"
 	"net/http"
+	"runtime"
 	"sync"
 
 	"github.com/josephburgess/joeburgess.dev/internal/logging"
@@ -47,7 +48,7 @@ func (h *HomeHandler) HandleUpdateData(w http.ResponseWriter, r *http.Request) {
 }
 
 var notFoundTemplate = sync.OnceValues(func() (*template.Template, error) {
-	return template.ParseFiles("templates/404.html")
+	return template.New("404.html").Funcs(template.FuncMap{"goVersion": runtime.Version}).ParseFiles("templates/404.html")
 })
 
 func NotFound(w http.ResponseWriter, r *http.Request) {
