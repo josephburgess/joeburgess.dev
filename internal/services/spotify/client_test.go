@@ -23,7 +23,7 @@ func TestFetchLastPlayed(t *testing.T) {
 		httpmock.NewStringResponder(http.StatusOK, `{"access_token": "access", "token_type": "Bearer"}`))
 	httpmock.RegisterResponder("GET", recentlyPlayedURL,
 		httpmock.NewStringResponder(http.StatusOK, `{"items": [{"track": {
-			"name": "Accordion",
+			"name": "Accordion - 2004 Remaster",
 			"artists": [{"name": "Madvillain"}, {"name": "MF DOOM"}],
 			"external_urls": {"spotify": "https://open.spotify.com/track/abc"}
 		}}]}`))

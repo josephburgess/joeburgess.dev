@@ -104,7 +104,9 @@ func (c *Client) FetchLastPlayed() (*models.Track, error) {
 	}
 
 	track := recent.Items[0].Track
-	lastPlayed := &models.Track{Name: track.Name, URL: track.ExternalURLs.Spotify}
+	// drop suffixes like " - 2011 Remaster" so the status bar has room
+	name, _, _ := strings.Cut(track.Name, " - ")
+	lastPlayed := &models.Track{Name: name, URL: track.ExternalURLs.Spotify}
 	if len(track.Artists) > 0 {
 		lastPlayed.Artist = track.Artists[0].Name
 	}
