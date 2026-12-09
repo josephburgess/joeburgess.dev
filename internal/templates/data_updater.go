@@ -58,14 +58,15 @@ func (du *DataUpdater) GetData() PageData {
 
 func (du *DataUpdater) Update() {
 	var (
-		wg           sync.WaitGroup
-		repos        []models.Repository
-		activities   []models.Activity
-		weatherData  *models.WeatherData
-		lastPlayed   *models.Track
+		wg          sync.WaitGroup
+		repos       []models.Repository
+		activities  []models.Activity
+		weatherData *models.WeatherData
+		lastPlayed  *models.Track
+		activeRepo  string
 	)
 
-	wg.Add(4)
+	wg.Add(5)
 
 	go func() {
 		defer wg.Done()
@@ -85,6 +86,16 @@ func (du *DataUpdater) Update() {
 			return
 		}
 		activities = a
+	}()
+
+	go func() {
+		defer wg.Done()
+		r, err := du.githubService.FetchMostActiveRepo()
+		if err != nil {
+			logging.Error("Failed to fetch most active GitHub repo", err)
+			return
+		}
+		activeRepo = r
 	}()
 
 	go func() {
@@ -128,11 +139,13 @@ func (du *DataUpdater) Update() {
 		du.data.GithubRepos = repos
 	}
 	if activities != nil {
-		du.data.MostActiveRepo = models.MostActiveRepo(activities, time.Now())
 		if len(activities) > 6 {
 			activities = activities[:6]
 		}
 		du.data.GitHubActivities = activities
+	}
+	if activeRepo != "" {
+		du.data.MostActiveRepo = activeRepo
 	}
 	if weatherData != nil {
 		du.data.Weather = weatherData

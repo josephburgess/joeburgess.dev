@@ -2,6 +2,7 @@ package github
 
 import (
 	"net/http"
+	"regexp"
 	"testing"
 	"time"
 
@@ -143,4 +144,52 @@ func TestFetchActivityError(t *testing.T) {
 
 	assert.Error(t, err)
 	assert.Nil(t, activities)
+}
+
+func TestFetchMostActiveRepo(t *testing.T) {
+	httpmock.Activate()
+	defer httpmock.DeactivateAndReset()
+
+	httpmock.RegisterRegexpResponder("GET", regexp.MustCompile(`^https://api\.github\.com/search/commits\?q=author:testuser\+author-date:>`),
+		httpmock.NewStringResponder(http.StatusOK, `{"items": [
+			{"repository": {"full_name": "testuser/backstage"}},
+			{"repository": {"full_name": "testuser/site"}},
+			{"repository": {"full_name": "testuser/site"}},
+			{"repository": {"full_name": "testuser/backstage"}},
+			{"repository": {"full_name": "testuser/site"}}
+		]}`))
+
+	repo, err := NewClient("testuser").FetchMostActiveRepo()
+
+	assert.NoError(t, err)
+	assert.Equal(t, "testuser/site", repo)
+}
+
+func TestFetchMostActiveRepoTieGoesToLatestCommit(t *testing.T) {
+	httpmock.Activate()
+	defer httpmock.DeactivateAndReset()
+
+	httpmock.RegisterRegexpResponder("GET", regexp.MustCompile(`^https://api\.github\.com/search/commits`),
+		httpmock.NewStringResponder(http.StatusOK, `{"items": [
+			{"repository": {"full_name": "testuser/breeze"}},
+			{"repository": {"full_name": "testuser/backstage"}}
+		]}`))
+
+	repo, err := NewClient("testuser").FetchMostActiveRepo()
+
+	assert.NoError(t, err)
+	assert.Equal(t, "testuser/breeze", repo)
+}
+
+func TestFetchMostActiveRepoError(t *testing.T) {
+	httpmock.Activate()
+	defer httpmock.DeactivateAndReset()
+
+	httpmock.RegisterRegexpResponder("GET", regexp.MustCompile(`^https://api\.github\.com/search/commits`),
+		httpmock.NewStringResponder(http.StatusForbidden, `{"message": "rate limited"}`))
+
+	repo, err := NewClient("testuser").FetchMostActiveRepo()
+
+	assert.Error(t, err)
+	assert.Empty(t, repo)
 }
