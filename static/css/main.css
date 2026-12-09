@@ -123,8 +123,8 @@ h2 {
 }
 
 .avatar {
-  width: 72px;
-  height: 72px;
+  width: 104px;
+  height: 104px;
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid var(--rose);
