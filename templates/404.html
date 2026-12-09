@@ -1,26 +1,66 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>404 - Not Found</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/themes.css">
-    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/themes.css" />
+    <link rel="stylesheet" href="/static/css/main.css" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/static/favicon/favicon-32x32.png"
+    />
     <script>
-        (function() {
-            var t = localStorage.getItem("theme") || "dark";
-            document.documentElement.setAttribute("data-theme", t);
-        })();
+      (function () {
+        const savedTheme = localStorage.getItem("theme") || "dark";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      })();
     </script>
-</head>
-<body>
-    <div class="error-container">
-        <p class="error-code">404</p>
-        <p class="error-msg">nothing here, sorry</p>
-        <a href="/" class="home-link">← back home</a>
-    </div>
-</body>
+  </head>
+  <body>
+    <main class="page notfound">
+      <div>
+        <p class="prompt">
+          <span class="prompt-host">joe@joeburgess.dev</span>:<span
+            class="prompt-dir"
+            >~</span
+          >$ cd {{ . }}
+        </p>
+        <h1 class="err">bash: cd: {{ . }}: No such file or directory</h1>
+        <p class="dim">exit status 404 · this page doesn't exist</p>
+
+        <p class="prompt again">
+          <span class="prompt-host">joe@joeburgess.dev</span>:<span
+            class="prompt-dir"
+            >~</span
+          >$ ls ~
+        </p>
+        <nav class="ls">
+          <a href="/"><span class="ls-dir">~/</span><span class="dim">home</span></a>
+          <a href="/blog/"
+            ><span class="ls-dir">~/blog/</span><span class="dim">writing</span></a
+          >
+        </nav>
+      </div>
+    </main>
+
+    <footer class="statusbar">
+      <div class="statusbar-inner">
+        <div class="segments">
+          <span class="seg-key seg-404">404</span>
+          <span class="seg-val">not found</span>
+        </div>
+        <span class="dim">{{ goVersion }}</span>
+      </div>
+    </footer>
+
+  </body>
 </html>

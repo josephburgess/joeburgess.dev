@@ -3,6 +3,7 @@ package api
 
 import (
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/josephburgess/glogger"
@@ -11,7 +12,7 @@ import (
 	"github.com/josephburgess/joeburgess.dev/internal/templates"
 )
 
-func Setup(tmplRenderer *templates.Renderer, dataUpdater *templates.DataUpdater) *http.Server {
+func Setup(tmplRenderer *templates.Renderer, dataUpdater *templates.DataUpdater, blog *glogger.Blog) *http.Server {
 	mux := http.NewServeMux()
 
 	homeHandler := handlers.NewHomeHandler(tmplRenderer, dataUpdater)
@@ -23,24 +24,21 @@ func Setup(tmplRenderer *templates.Renderer, dataUpdater *templates.DataUpdater)
 	mux.HandleFunc("GET /shuck/privacy", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "templates/shuck-privacy.html")
 	})
-	mux.HandleFunc("/", homeHandler.HandleNotFound)
+	mux.HandleFunc("/", handlers.NotFound)
 
-	blog, err := glogger.New(glogger.Config{
-		ContentDir:  "content/posts",
-		URLPrefix:   "/blog",
-		Theme:       glogger.ThemeRosePine,
-		Title:       "joeburgess.blog",
-		Description: "Joe Burgess personal blog",
-		BaseURL:     "https://joeburgess.dev",
-	})
-	if err != nil {
-		logging.Error("Failed to create blog", err)
-	} else {
+	if blog != nil {
 		blog.Mount(mux)
 	}
 
-	fs := http.FileServer(http.Dir("static"))
-	mux.Handle("/static/", http.StripPrefix("/static/", fs))
+	static := http.StripPrefix("/static/", http.FileServer(http.Dir("static")))
+	mux.HandleFunc("/static/", func(w http.ResponseWriter, r *http.Request) {
+		// no directory listings
+		if strings.HasSuffix(r.URL.Path, "/") {
+			handlers.NotFound(w, r)
+			return
+		}
+		static.ServeHTTP(w, r)
+	})
 
 	handler := logging.Middleware(mux)
 

@@ -39,104 +39,156 @@
     </script>
   </head>
   <body>
-    <button class="theme-toggle">🌙</button>
+    <main class="page">
+      <header class="intro">
+        <div class="prompt-line">
+          <p class="prompt">
+            <span class="prompt-host">joe@joeburgess.dev</span>:<span
+              class="prompt-dir"
+              >~</span
+            >$ whoami
+          </p>
+          <button class="theme-toggle" aria-label="Toggle theme">
+            <svg
+              class="icon-moon"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+            </svg>
+            <svg
+              class="icon-sun"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path
+                d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+              ></path>
+            </svg>
+          </button>
+        </div>
 
-    <div class="container">
-      <img src="{{ .ProfileImage }}" alt="Joe Burgess" class="profile-img" />
-      <h1>Joe Burgess</h1>
-
-      <div class="social-icons">
-        <a href="{{ .GithubURL }}" class="social-link" aria-label="GitHub">
-          <svg><use href="/static/icons/icons.svg#icon-github"></use></svg>
-        </a>
-        <a href="{{ .LinkedInURL }}" class="social-link" aria-label="LinkedIn">
-          <svg><use href="/static/icons/icons.svg#icon-linkedin"></use></svg>
-        </a>
-        <a href="mailto:{{ .Email }}" class="social-link" aria-label="Email">
-          <svg><use href="/static/icons/icons.svg#icon-email"></use></svg>
-        </a>
-      </div>
-
-      <div class="nav-links">
-        <a href="/" class="nav-link">Home</a>
-        <a href="/blog" class="nav-link">Blog</a>
-      </div>
-      {{ if .GithubRepos }}
-      <div class="github-section">
-        <h2>Recent Repositories</h2>
-        <div class="github-repos">
-          {{ range .GithubRepos }}
-          <a href="{{ .URL }}" class="repo-card" target="_blank" rel="noopener">
-            <div class="repo-header">
-              <h3 class="repo-name">{{ .Name }}</h3>
-              {{ if .Language }}
-              <span class="language-tag lang-{{ toLower .Language }}"
-                >{{ .Language }}</span
+        <div class="who">
+          <img src="{{ .ProfileImage }}" alt="Joe Burgess" class="avatar" />
+          <div class="who-text">
+            <h1>Joe Burgess</h1>
+            <p class="dim">Backend engineer · Python, Go · London</p>
+            {{ if .MostActiveRepo }}
+            <p class="week dim">
+              this week: mostly
+              <a href="https://github.com/{{ .MostActiveRepo }}"
+                >{{ index (split .MostActiveRepo "/") 1 }}</a
               >
-              {{ end }}
-            </div>
-            {{ if .Description }}
-            <p class="repo-description">{{ .Description }}</p>
-            {{ else }}
-            <p class="repo-description empty">No description available</p>
+            </p>
             {{ end }}
-            <div class="repo-stats">
-              <span class="repo-stars">⭐ {{ .Stars }}</span>
-              <span class="repo-updated"
-                >Updated {{ timeSince .UpdatedAt }}</span
-              >
-            </div>
+          </div>
+        </div>
+
+        <nav class="links">
+          <a href="{{ .GithubURL }}">github</a>
+          <a href="{{ .LinkedInURL }}">linkedin</a>
+          <a href="mailto:{{ .Email }}">email</a>
+          <a href="/blog">blog</a>
+          <a href="/blog/feed.xml">rss</a>
+        </nav>
+      </header>
+
+      {{ if .GithubRepos }}
+      <section>
+        <h2>$ ls -lt ~/projects</h2>
+        <div class="repos">
+          <div class="repos-inner">
+            {{ range .GithubRepos }}
+            <a href="{{ .URL }}" class="repo" target="_blank" rel="noopener">
+              <span class="repo-name">{{ .Name }}</span>
+              <span class="repo-lang">
+                {{ if .Language }}<span
+                  class="dot dot-{{ toLower .Language }}"
+                ></span
+                >{{ .Language }}{{ end }}
+              </span>
+              <span class="repo-stars">★ {{ .Stars }}</span>
+              <span class="repo-desc">{{ .Description }}</span>
+            </a>
+            {{ end }}
+          </div>
+        </div>
+      </section>
+      {{ end }}
+
+      {{ if .BlogPosts }}
+      <section>
+        <h2>$ ls ~/blog</h2>
+        <div class="posts">
+          {{ range .BlogPosts }}
+          <a href="/blog/{{ .Slug }}" class="post">
+            <span class="dim">{{ .PublishDate.Format "2006-01-02" }}</span>
+            <span>{{ .Title }}</span>
           </a>
           {{ end }}
         </div>
-      </div>
-      {{ end }} {{ if .GitHubActivities }}
-      <div class="github-activity">
-        <h2>Recent Activity</h2>
-        <div class="activity-timeline">
-          {{ range .GitHubActivities }}
-          <div class="activity-item">
-            <div class="activity-icon">
-              <svg><use href="/static/icons/icons.svg#icon-github"></use></svg>
-            </div>
-            <div class="activity-content">
-              <p>
-                {{ .Action }}
-                <a href="{{ .URL }}" target="_blank" rel="noopener"
-                  >{{ .RepoName }}</a
-                >
-              </p>
-              <span class="activity-time">{{ timeSince .CreatedAt }}</span>
-            </div>
-          </div>
-          {{ end }}
-        </div>
-      </div>
-      {{ end }} {{ if .Weather }}
-      <div class="weather-widget">
-        <img
-          src="{{ .Weather.Icon }}"
-          alt="{{ .Weather.Condition }}"
-          class="weather-icon"
-        />
-        <div class="weather-info">
-          <span class="weather-temp"
-            >{{ printf "%.0f" .Weather.Temperature }}°C</span
-          >
-          <span class="weather-location">{{ .Weather.Location }}</span>
-          <span class="weather-condition">{{ .Weather.Condition }}</span>
-          <span class="weather-powered-by"
-            >Powered by
-            <a href="{{ .BreezeURL }}" class="breeze-link">Breeze API</a></span
-          >
-        </div>
-      </div>
+      </section>
       {{ end }}
 
-      <div class="last-updated">Data last updated: {{ .LastUpdated }}</div>
-    </div>
+      {{ if .GitHubActivities }}
+      <section>
+        <h2>$ git log --all --oneline -n 6</h2>
+        <div class="log">
+          {{ range .GitHubActivities }}
+          <p class="log-row">
+            <span class="dim">{{ timeSince .CreatedAt }}</span>
+            <a href="{{ .URL }}" target="_blank" rel="noopener"
+              >{{ index (split .RepoName "/") 1 }}</a
+            >
+            <span>{{ .Action }}</span>
+          </p>
+          {{ end }}
+        </div>
+      </section>
+      {{ end }}
+    </main>
 
-    <!-- Theme Switcher JavaScript -->
+    <footer class="statusbar">
+      <div class="statusbar-inner">
+        <div class="segments">
+          {{ if .Weather }}
+          <a href="{{ .BreezeURL }}" class="seg-key seg-breeze">breeze</a>
+          <span class="seg-val"
+            >{{ toLower (index (split .Weather.Location ",") 0) }} {{ printf
+            "%.0f" .Weather.Temperature }}°C {{ toLower .Weather.Condition
+            }}</span
+          >
+          {{ end }} {{ if .LastPlayed }}
+          <a href="{{ .LastPlayed.URL }}" class="seg-key seg-spotify">spotify</a>
+          <span class="seg-val"
+            >{{ .LastPlayed.Name }}{{ if .LastPlayed.Artist }} ·
+            {{ .LastPlayed.Artist }}{{ end }}</span
+          >
+          {{ end }}
+        </div>
+        <span class="dim"
+          >{{ if .LastUpdated }}synced {{ slice .LastUpdated 12 17 }} · {{ end
+          }}{{ goVersion }}</span
+        >
+      </div>
+    </footer>
+
     <script src="/static/js/theme.js"></script>
+    <script src="/static/js/eggs.js"></script>
   </body>
 </html>

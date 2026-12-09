@@ -45,7 +45,13 @@ jobs:
           username: ${{ secrets.DO_USERNAME }}
           key: ${{ secrets.DO_SSH_KEY }}
           port: 22
-          script: echo "BREEZE_API_KEY=${{ secrets.BREEZE_API_KEY }}" > /srv/joeburgess-dev/.env
+          script: |
+            cat > /srv/joeburgess-dev/.env <<'EOF'
+            BREEZE_API_KEY=${{ secrets.BREEZE_API_KEY }}
+            SPOTIFY_CLIENT_ID=${{ secrets.SPOTIFY_CLIENT_ID }}
+            SPOTIFY_CLIENT_SECRET=${{ secrets.SPOTIFY_CLIENT_SECRET }}
+            SPOTIFY_REFRESH_TOKEN=${{ secrets.SPOTIFY_REFRESH_TOKEN }}
+            EOF
 
       - name: Deploy Docker container
         uses: appleboy/ssh-action@v1.2.1

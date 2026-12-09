@@ -13,7 +13,6 @@ import (
 
 var ReposToExclude = []string{
 	"homebrew-formulae",
-	"excalith-start-page",
 }
 
 func shouldIncludeRepo(repoName string) bool {
@@ -35,7 +34,7 @@ func NewClient(username string) *Client {
 }
 
 func (c *Client) FetchRepositories() ([]models.Repository, error) {
-	url := fmt.Sprintf("https://api.github.com/users/%s/repos?sort=updated&per_page=10", c.username)
+	url := fmt.Sprintf("https://api.github.com/users/%s/repos?sort=pushed&per_page=100", c.username)
 
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
@@ -60,25 +59,34 @@ func (c *Client) FetchRepositories() ([]models.Repository, error) {
 	}
 
 	filteredRepos := make([]models.Repository, 0)
+	var mostStarred models.Repository
 	for _, repo := range repos {
-		if shouldIncludeRepo(repo.Name) {
-			filteredRepos = append(filteredRepos, repo)
+		if repo.Fork || !shouldIncludeRepo(repo.Name) {
+			continue
+		}
+		filteredRepos = append(filteredRepos, repo)
+		if repo.Stars > mostStarred.Stars {
+			mostStarred = repo
 		}
 	}
 
 	sort.Slice(filteredRepos, func(i, j int) bool {
-		return filteredRepos[i].UpdatedAt.After(filteredRepos[j].UpdatedAt)
+		return filteredRepos[i].PushedAt.After(filteredRepos[j].PushedAt)
 	})
 
 	if len(filteredRepos) > 6 {
 		filteredRepos = filteredRepos[:6]
+		// keep the most starred repo visible
+		if !slices.ContainsFunc(filteredRepos, func(r models.Repository) bool { return r.Name == mostStarred.Name }) {
+			filteredRepos[5] = mostStarred
+		}
 	}
 
 	return filteredRepos, nil
 }
 
 func (c *Client) FetchActivity() ([]models.Activity, error) {
-	url := fmt.Sprintf("https://api.github.com/users/%s/events?per_page=10", c.username)
+	url := fmt.Sprintf("https://api.github.com/users/%s/events?per_page=100", c.username)
 
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
@@ -110,15 +118,16 @@ func (c *Client) FetchActivity() ([]models.Activity, error) {
 			RepoName:  event.Repo.Name,
 			CreatedAt: event.CreatedAt,
 			URL:       fmt.Sprintf("https://github.com/%s", event.Repo.Name),
-			Action:    models.MapActivityAction(event.Type),
+			Action:    models.MapActivityAction(event.Type, event.Payload),
 		}
 
 		activities = append(activities, activity)
 	}
 
-	if len(activities) > 6 {
-		activities = activities[:6]
-	}
+	// events api is not strictly in time order
+	sort.Slice(activities, func(i, j int) bool {
+		return activities[i].CreatedAt.After(activities[j].CreatedAt)
+	})
 
 	return activities, nil
 }
