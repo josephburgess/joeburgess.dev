@@ -233,6 +233,8 @@ h1 {
   display: flex;
   gap: 20px;
   flex-wrap: wrap;
+  /* set, not inherited: a nested inherited colour restarts its transition on theme switch */
+  color: var(--primary);
 }
 
 /* activity */
