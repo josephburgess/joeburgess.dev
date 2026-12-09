@@ -351,19 +351,29 @@ body.allcaps {
   margin: 0 auto;
   padding: 10px 24px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  row-gap: 6px;
+  gap: 6px 16px;
 }
 
 .segments {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
+  min-width: 0;
+}
+
+.statusbar-inner > :last-child {
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .statusbar-inner {
+    flex-wrap: wrap;
+  }
 }
 
 .seg-key {
+  flex-shrink: 0;
   padding: 2px 10px;
   font-weight: 700;
   color: var(--base);
@@ -377,9 +387,16 @@ body.allcaps {
   background: var(--foam);
 }
 
+.seg-breeze + .seg-val {
+  flex-shrink: 0;
+}
+
 .seg-val {
   padding: 2px 10px;
   background: var(--overlay);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* 404 */
