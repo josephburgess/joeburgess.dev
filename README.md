@@ -49,6 +49,10 @@ To get the refresh token, create a Spotify app (dev mode needs Premium) with the
 
 The site now includes a blog powered by [glogger](https://github.com/josephburgess/glogger), a lightweight blog engine package I built in go. It supports simple markdown content (no database), multiple themes, and simple integration with existing go sites.
 
+## Traitors
+
+`/traitors/` is a small role draw built for a game of Traitors with friends. Players register there and state their preference for the game. The hosts trigger a draw at `/traitors/admin/<TRAITORS_ADMIN_KEY>`. The game is saved to `data/traitors.json` (`TRAITORS_FILE`), which is a named volume in docker.
+
 ## Future Plans
 
 I'm quite interested to see if I can find a way (that doesn't suck) to update the weather dynamically depending where I am in the world! I also have a few things I want to add to [glogger](https://github.com/josephburgess/glogger) too - you can see the vague roadmap in the project's README.
