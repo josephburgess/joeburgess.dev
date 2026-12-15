@@ -400,6 +400,8 @@ body.allcaps {
 
 .join input {
   flex: 1 1 16ch;
+  /* below 16px ios zooms in on focus */
+  font-size: 16px;
 }
 
 .choice {
@@ -435,8 +437,15 @@ body.allcaps {
   color: var(--iris);
 }
 
+.choice-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+
 .saved {
-  margin-left: auto;
+  white-space: nowrap;
   font-size: 13px;
   color: var(--foam);
   animation: fade-out 0.6s ease 2.5s forwards;

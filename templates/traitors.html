@@ -126,7 +126,10 @@
       </section>
       {{ else }}
       <section>
-        <h2>Do you want to be a traitor?</h2>
+        <div class="choice-head">
+          <h2>Do you want to be a traitor?</h2>
+          {{ if .Saved }}<span class="saved">✓ saved</span>{{ end }}
+        </div>
         <form method="post" class="choice">
           <label class="option">
             <input
@@ -137,7 +140,6 @@
               {{ if not .Player.OptedOut }}checked{{ end }}
             />
             I'm happy to be a traitor
-            {{ if and .Saved (not .Player.OptedOut) }}<span class="saved">✓ saved</span>{{ end }}
           </label>
           <label class="option">
             <input
@@ -148,7 +150,6 @@
               {{ if .Player.OptedOut }}checked{{ end }}
             />
             Please don't make me a traitor
-            {{ if and .Saved .Player.OptedOut }}<span class="saved">✓ saved</span>{{ end }}
           </label>
           <noscript><button class="btn" type="submit">save</button></noscript>
         </form>
@@ -175,7 +176,7 @@
           <span class="prompt-host">joe@joeburgess.dev</span>:<span
             class="prompt-dir"
             >~/traitors</span
-          >$ sudo ./admin
+          >$ ./admin
         </p>
         <h1>Admin</h1>
       </div>
