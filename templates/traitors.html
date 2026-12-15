@@ -42,6 +42,27 @@
 </html>
 {{ end }}
 
+{{ define "poll" }}
+    <script>
+      // simple live update without refreshing page
+      setInterval(async () => {
+        if (document.hidden) return;
+        try {
+          const res = await fetch(location.pathname, { cache: "no-store" });
+          if (!res.ok) return location.reload();
+          const html = await res.text();
+          const next = new DOMParser().parseFromString(html, "text/html");
+          for (const tag of ["main", "footer"]) {
+            const now = document.querySelector(tag);
+            const fresh = next.querySelector(tag);
+            if (now.innerHTML !== fresh.innerHTML) now.replaceWith(fresh);
+          }
+        } catch {
+        }
+      }, 5000);
+    </script>
+{{ end }}
+
 {{ define "register" }}{{ template "head" }}
     <main class="page traitors">
       <div class="intro">
@@ -144,6 +165,7 @@
       </section>
       {{ end }}
     </main>
+{{ template "poll" }}
 {{ if .Role.Drawn }}{{ template "foot" "roles assigned" }}{{ else }}{{ template "foot" "roles not assigned" }}{{ end }}{{ end }}
 
 {{ define "admin" }}{{ template "head" }}
@@ -214,4 +236,5 @@
         {{ with .Error }}<p class="err">{{ . }}</p>{{ end }}
       </section>
     </main>
+{{ template "poll" }}
 {{ if .Drawn }}{{ template "foot" "roles assigned" }}{{ else }}{{ template "foot" "roles not assigned" }}{{ end }}{{ end }}
