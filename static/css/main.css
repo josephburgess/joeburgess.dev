@@ -447,3 +447,52 @@ body.allcaps {
     opacity: 0;
   }
 }
+
+.role {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.role-traitor {
+  color: var(--love);
+}
+
+.role-faithful {
+  color: var(--foam);
+}
+
+.partner {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.players {
+  list-style: none;
+}
+
+.players li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--overlay);
+}
+
+.btn-small {
+  min-height: 32px;
+  padding: 2px 10px;
+  font-size: 13px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-danger:hover {
+  color: var(--love);
+  border-color: var(--love);
+}

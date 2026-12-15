@@ -8,11 +8,15 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 )
 
-const maxNameLength = 30
+const (
+	maxNameLength = 30
+	traitorCount  = 2
+)
 
 // easy to remember and mostly random/tough to guess (no need to be secure)
 var (
@@ -35,12 +39,20 @@ var (
 	ErrNameTaken = errors.New("name is taken")
 	ErrNoPlayer  = errors.New("player does not exist")
 	ErrDrawn     = errors.New("roles are drawn")
+	ErrNotEnough = errors.New("not enough volunteers")
 )
 
 type Player struct {
 	Token    string `json:"token"`
 	Name     string `json:"name"`
 	OptedOut bool   `json:"opted_out"`
+}
+
+// Role is what one player may see after the draw
+type Role struct {
+	Drawn   bool
+	Traitor bool
+	Partner string
 }
 
 type state struct {
@@ -119,6 +131,96 @@ func (s *Store) SetOptedOut(token string, optedOut bool) error {
 		return ErrDrawn
 	}
 	s.state.Players[i].OptedOut = optedOut
+	return s.save()
+}
+
+func (s *Store) Role(token string) Role {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	role := Role{Drawn: s.drawn()}
+	if !slices.Contains(s.state.Traitors, token) {
+		return role
+	}
+	role.Traitor = true
+	for _, t := range s.state.Traitors {
+		if t != token {
+			role.Partner = s.state.Players[s.index(t)].Name
+		}
+	}
+	return role
+}
+
+func (s *Store) Names() []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	names := make([]string, len(s.state.Players))
+	for i, p := range s.state.Players {
+		names[i] = p.Name
+	}
+	return names
+}
+
+func (s *Store) Drawn() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	return s.drawn()
+}
+
+// Draw picks the traitors at random from the players who did not opt out.
+func (s *Store) Draw() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.drawn() {
+		return ErrDrawn
+	}
+	var volunteers []string
+	for _, p := range s.state.Players {
+		if !p.OptedOut {
+			volunteers = append(volunteers, p.Token)
+		}
+	}
+	if len(volunteers) < traitorCount {
+		return ErrNotEnough
+	}
+	rand.Shuffle(len(volunteers), func(i, j int) {
+		volunteers[i], volunteers[j] = volunteers[j], volunteers[i]
+	})
+	s.state.Traitors = volunteers[:traitorCount]
+	return s.save()
+}
+
+// ResetDraw clears the roles and keeps the players and their choices.
+func (s *Store) ResetDraw() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	s.state.Traitors = nil
+	return s.save()
+}
+
+// FullReset removes all players, so everyone must register again.
+func (s *Store) FullReset() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	s.state = state{}
+	return s.save()
+}
+
+func (s *Store) Remove(name string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.drawn() {
+		return ErrDrawn
+	}
+	s.state.Players = slices.DeleteFunc(s.state.Players, func(p Player) bool {
+		return p.Name == name
+	})
 	return s.save()
 }
 

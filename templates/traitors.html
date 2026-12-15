@@ -71,7 +71,7 @@
         {{ with .Error }}<p class="err">{{ . }}</p>{{ end }}
       </section>
     </main>
-{{ template "foot" "registration open" }}{{ end }}
+{{ if .Drawn }}{{ template "foot" "registration closed" }}{{ else }}{{ template "foot" "registration open" }}{{ end }}{{ end }}
 
 {{ define "player" }}{{ template "head" }}
     <main class="page traitors">
@@ -89,6 +89,21 @@
         </p>
       </div>
 
+      {{ if .Role.Drawn }}
+      <section>
+        <h2>Your role</h2>
+        {{ if .Role.Traitor }}
+        <p class="role role-traitor">You are a TRAITOR</p>
+        <p>The other traitor is <span class="partner">{{ .Role.Partner }}</span>.</p>
+        <p class="dim">
+          Don't give yourselves away! When you need to talk, do it subtly: maybe send a WhatsApp + archive the chat, or just catch them one on one.
+        </p>
+        {{ else }}
+        <p class="role role-faithful">You are FAITHFUL</p>
+        {{ if .Player.OptedOut }}<p class="dim">As requested.</p>{{ end }}
+        {{ end }}
+      </section>
+      {{ else }}
       <section>
         <h2>Do you want to be a traitor?</h2>
         <form method="post" class="choice">
@@ -127,5 +142,76 @@
           are.
         </p>
       </section>
+      {{ end }}
     </main>
-{{ template "foot" "roles not assigned" }}{{ end }}
+{{ if .Role.Drawn }}{{ template "foot" "roles assigned" }}{{ else }}{{ template "foot" "roles not assigned" }}{{ end }}{{ end }}
+
+{{ define "admin" }}{{ template "head" }}
+    <main class="page traitors">
+      <div class="intro">
+        <p class="prompt">
+          <span class="prompt-host">joe@joeburgess.dev</span>:<span
+            class="prompt-dir"
+            >~/traitors</span
+          >$ sudo ./admin
+        </p>
+        <h1>Admin</h1>
+      </div>
+
+      <section>
+        <h2>Players ({{ len .Names }})</h2>
+        {{ if .Names }}
+        <ul class="players">
+          {{ range .Names }}
+          <li>
+            <span>{{ . }}</span>
+            {{ if not $.Drawn }}
+            <form method="post">
+              <input type="hidden" name="name" value="{{ . }}" />
+              <button class="btn btn-small" name="action" value="remove">
+                remove
+              </button>
+            </form>
+            {{ end }}
+          </li>
+          {{ end }}
+        </ul>
+        {{ else }}
+        <p class="dim">No one has registered yet.</p>
+        {{ end }}
+      </section>
+
+      <section>
+        <h2>Draw</h2>
+        <p class="dim">
+          {{ if .Drawn }}The roles are assigned.{{ else }}The roles are not
+          assigned.{{ end }}
+        </p>
+        <div class="actions">
+          {{ if .Drawn }}
+          <form
+            method="post"
+            onsubmit="return confirm('Clear the roles? Players keep their choices.')"
+          >
+            <button class="btn" name="action" value="reset-draw">
+              reset draw
+            </button>
+          </form>
+          {{ else }}
+          <form method="post">
+            <button class="btn" name="action" value="draw">draw roles</button>
+          </form>
+          {{ end }}
+          <form
+            method="post"
+            onsubmit="return confirm('Remove all players? Everyone must register again.')"
+          >
+            <button class="btn btn-danger" name="action" value="reset">
+              full reset
+            </button>
+          </form>
+        </div>
+        {{ with .Error }}<p class="err">{{ . }}</p>{{ end }}
+      </section>
+    </main>
+{{ if .Drawn }}{{ template "foot" "roles assigned" }}{{ else }}{{ template "foot" "roles not assigned" }}{{ end }}{{ end }}

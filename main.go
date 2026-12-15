@@ -74,7 +74,7 @@ func main() {
 		}
 	}()
 
-	r := api.Setup(tmplRenderer, dataUpdater, blog, game)
+	r := api.Setup(tmplRenderer, dataUpdater, blog, game, cfg.TraitorsAdminKey)
 
 	logging.Info("Server starting on %s", cfg.ServerAddress)
 	if err := r.ListenAndServe(); err != nil {

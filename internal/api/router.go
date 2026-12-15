@@ -13,7 +13,7 @@ import (
 	"github.com/josephburgess/joeburgess.dev/internal/traitors"
 )
 
-func Setup(tmplRenderer *templates.Renderer, dataUpdater *templates.DataUpdater, blog *glogger.Blog, game *traitors.Store) *http.Server {
+func Setup(tmplRenderer *templates.Renderer, dataUpdater *templates.DataUpdater, blog *glogger.Blog, game *traitors.Store, traitorsAdminKey string) *http.Server {
 	mux := http.NewServeMux()
 
 	homeHandler := handlers.NewHomeHandler(tmplRenderer, dataUpdater)
@@ -28,11 +28,13 @@ func Setup(tmplRenderer *templates.Renderer, dataUpdater *templates.DataUpdater,
 	mux.HandleFunc("/", handlers.NotFound)
 
 	if game != nil {
-		traitorsHandler := handlers.NewTraitorsHandler(game)
+		traitorsHandler := handlers.NewTraitorsHandler(game, traitorsAdminKey)
 		mux.HandleFunc("GET /traitors/{$}", traitorsHandler.HandleRegisterPage)
 		mux.HandleFunc("POST /traitors/{$}", traitorsHandler.HandleRegister)
 		mux.HandleFunc("GET /traitors/{token}", traitorsHandler.HandlePlayer)
 		mux.HandleFunc("POST /traitors/{token}", traitorsHandler.HandleChoice)
+		mux.HandleFunc("GET /traitors/admin/{key}", traitorsHandler.HandleAdmin)
+		mux.HandleFunc("POST /traitors/admin/{key}", traitorsHandler.HandleAdminAction)
 	}
 
 	if blog != nil {

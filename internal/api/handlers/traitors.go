@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"crypto/subtle"
 	"errors"
 	"html/template"
 	"net/http"
@@ -13,21 +14,30 @@ import (
 const traitorsCookie = "traitors"
 
 type TraitorsHandler struct {
-	game *traitors.Store
+	game     *traitors.Store
+	adminKey string
 }
 
-func NewTraitorsHandler(game *traitors.Store) *TraitorsHandler {
-	return &TraitorsHandler{game: game}
+func NewTraitorsHandler(game *traitors.Store, adminKey string) *TraitorsHandler {
+	return &TraitorsHandler{game: game, adminKey: adminKey}
 }
 
 type registerPage struct {
 	Name  string
 	Error string
+	Drawn bool
 }
 
 type playerPage struct {
 	Player traitors.Player
+	Role   traitors.Role
 	Saved  bool
+}
+
+type adminPage struct {
+	Names []string
+	Drawn bool
+	Error string
 }
 
 var traitorsTemplate = sync.OnceValues(func() (*template.Template, error) {
@@ -42,7 +52,7 @@ func (h *TraitorsHandler) HandleRegisterPage(w http.ResponseWriter, r *http.Requ
 			return
 		}
 	}
-	renderTraitors(w, http.StatusOK, "register", registerPage{})
+	renderTraitors(w, http.StatusOK, "register", registerPage{Drawn: h.game.Drawn()})
 }
 
 func (h *TraitorsHandler) HandleRegister(w http.ResponseWriter, r *http.Request) {
@@ -56,7 +66,7 @@ func (h *TraitorsHandler) HandleRegister(w http.ResponseWriter, r *http.Request)
 		renderTraitors(w, http.StatusConflict, "register", registerPage{Name: name, Error: "A player with that name already joined."})
 		return
 	case errors.Is(err, traitors.ErrDrawn):
-		renderTraitors(w, http.StatusConflict, "register", registerPage{Name: name, Error: "The roles are assigned. Ask the hosts to reset the game."})
+		renderTraitors(w, http.StatusConflict, "register", registerPage{Name: name, Error: "The roles are assigned. Ask the hosts to reset the game.", Drawn: true})
 		return
 	case err != nil:
 		logging.Error("Failed to register traitors player", err)
@@ -77,12 +87,17 @@ func (h *TraitorsHandler) HandleRegister(w http.ResponseWriter, r *http.Request)
 }
 
 func (h *TraitorsHandler) HandlePlayer(w http.ResponseWriter, r *http.Request) {
-	p, ok := h.game.Player(r.PathValue("token"))
+	token := r.PathValue("token")
+	p, ok := h.game.Player(token)
 	if !ok {
 		NotFound(w, r)
 		return
 	}
-	renderTraitors(w, http.StatusOK, "player", playerPage{Player: p, Saved: r.URL.Query().Has("saved")})
+	renderTraitors(w, http.StatusOK, "player", playerPage{
+		Player: p,
+		Role:   h.game.Role(token),
+		Saved:  r.URL.Query().Has("saved"),
+	})
 }
 
 func (h *TraitorsHandler) HandleChoice(w http.ResponseWriter, r *http.Request) {
@@ -102,6 +117,58 @@ func (h *TraitorsHandler) HandleChoice(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	http.Redirect(w, r, "/traitors/"+token+"?saved", http.StatusSeeOther)
+}
+
+func (h *TraitorsHandler) HandleAdmin(w http.ResponseWriter, r *http.Request) {
+	if !h.isAdmin(r) {
+		NotFound(w, r)
+		return
+	}
+	renderTraitors(w, http.StatusOK, "admin", adminPage{Names: h.game.Names(), Drawn: h.game.Drawn()})
+}
+
+func (h *TraitorsHandler) HandleAdminAction(w http.ResponseWriter, r *http.Request) {
+	if !h.isAdmin(r) {
+		NotFound(w, r)
+		return
+	}
+
+	var err error
+	switch r.FormValue("action") {
+	case "draw":
+		err = h.game.Draw()
+	case "reset-draw":
+		err = h.game.ResetDraw()
+	case "reset":
+		err = h.game.FullReset()
+	case "remove":
+		err = h.game.Remove(r.FormValue("name"))
+	default:
+		http.Error(w, "unknown action", http.StatusBadRequest)
+		return
+	}
+
+	var msg string
+	switch {
+	case err == nil:
+		http.Redirect(w, r, r.URL.Path, http.StatusSeeOther)
+		return
+	case errors.Is(err, traitors.ErrNotEnough):
+		msg = "At least 2 players must be happy to be a traitor."
+	case errors.Is(err, traitors.ErrDrawn):
+		msg = "The roles are already assigned. Reset the draw first."
+	default:
+		logging.Error("Failed to save traitors admin action", err)
+		http.Error(w, "could not save", http.StatusInternalServerError)
+		return
+	}
+	renderTraitors(w, http.StatusConflict, "admin", adminPage{Names: h.game.Names(), Drawn: h.game.Drawn(), Error: msg})
+}
+
+// disable admin page if key is empty
+func (h *TraitorsHandler) isAdmin(r *http.Request) bool {
+	key := []byte(r.PathValue("key"))
+	return h.adminKey != "" && subtle.ConstantTimeCompare(key, []byte(h.adminKey)) == 1
 }
 
 func renderTraitors(w http.ResponseWriter, status int, name string, data any) {
