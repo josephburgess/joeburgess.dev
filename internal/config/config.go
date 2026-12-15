@@ -17,6 +17,8 @@ type Config struct {
 	LinkedInURL         string
 	BreezeURL           string
 	Email               string
+	TraitorsFile        string
+	TraitorsAdminKey    string
 }
 
 func Load() *Config {
@@ -33,6 +35,8 @@ func Load() *Config {
 		LinkedInURL:         "https://linkedin.com/in/josephburgessmba",
 		BreezeURL:           "https://github.com/josephburgess/breeze",
 		Email:               "joe@joeburgess.dev",
+		TraitorsFile:        getEnv("TRAITORS_FILE", "data/traitors.json"),
+		TraitorsAdminKey:    os.Getenv("TRAITORS_ADMIN_KEY"),
 	}
 }
 

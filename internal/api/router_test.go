@@ -14,7 +14,7 @@ import (
 func TestStaticDirectoryIsNotListed(t *testing.T) {
 	t.Chdir("../..")
 	logging.NewLogger()
-	handler := Setup(nil, nil, nil).Handler
+	handler := Setup(nil, nil, nil, nil, "").Handler
 
 	for _, path := range []string{"/static/", "/static/css/"} {
 		rr := httptest.NewRecorder()
@@ -48,7 +48,7 @@ func TestUnknownBlogPostShowsSite404(t *testing.T) {
 	}
 
 	rr := httptest.NewRecorder()
-	Setup(nil, nil, blog).Handler.ServeHTTP(rr, httptest.NewRequest("GET", "/blog/nope", nil))
+	Setup(nil, nil, blog, nil, "").Handler.ServeHTTP(rr, httptest.NewRequest("GET", "/blog/nope", nil))
 
 	if rr.Code != http.StatusNotFound {
 		t.Errorf("got status %d, want %d", rr.Code, http.StatusNotFound)

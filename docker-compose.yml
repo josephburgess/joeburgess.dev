@@ -12,8 +12,12 @@ services:
       - BREEZE_API_URL=http://breeze:8080
     volumes:
       - ./static:/app/static
+      - traitors-data:/app/data
     networks:
       - edge
+
+volumes:
+  traitors-data:
 
 networks:
   edge:
