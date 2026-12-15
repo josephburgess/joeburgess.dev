@@ -1,0 +1,131 @@
+{{ define "head" }}<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>traitors</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/themes.css" />
+    <link rel="stylesheet" href="/static/css/main.css" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/static/favicon/favicon-32x32.png"
+    />
+    <script>
+      (function () {
+        const savedTheme = localStorage.getItem("theme") || "dark";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      })();
+    </script>
+  </head>
+  <body>
+{{ end }}
+
+{{ define "foot" }}
+    <footer class="statusbar">
+      <div class="statusbar-inner">
+        <div class="segments">
+          <span class="seg-key seg-traitors">traitors</span>
+          <span class="seg-val">{{ . }}</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+{{ end }}
+
+{{ define "register" }}{{ template "head" }}
+    <main class="page traitors">
+      <div class="intro">
+        <p class="prompt">
+          <span class="prompt-host">joe@joeburgess.dev</span>:<span
+            class="prompt-dir"
+            >~/traitors</span
+          >$ ./join
+        </p>
+        <h1>Join the game</h1>
+        <p class="dim">Enter your name to register.</p>
+      </div>
+
+      <section>
+        <form method="post" action="/traitors/" class="join">
+          <input
+            type="text"
+            name="name"
+            value="{{ .Name }}"
+            maxlength="30"
+            placeholder="your name"
+            required
+            autofocus
+          />
+          <button class="btn" type="submit">join</button>
+        </form>
+        {{ with .Error }}<p class="err">{{ . }}</p>{{ end }}
+      </section>
+    </main>
+{{ template "foot" "registration open" }}{{ end }}
+
+{{ define "player" }}{{ template "head" }}
+    <main class="page traitors">
+      <div class="intro">
+        <p class="prompt">
+          <span class="prompt-host">joe@joeburgess.dev</span>:<span
+            class="prompt-dir"
+            >~/traitors</span
+          >$ whoami
+        </p>
+        <h1>{{ .Player.Name }}</h1>
+        <p class="dim">
+          Bookmark this page, or remember your link:
+          <span class="slug">/traitors/{{ .Player.Token }}</span>
+        </p>
+      </div>
+
+      <section>
+        <h2>Do you want to be a traitor?</h2>
+        <form method="post" class="choice">
+          <label class="option">
+            <input
+              type="radio"
+              name="choice"
+              value="in"
+              onchange="this.form.submit()"
+              {{ if not .Player.OptedOut }}checked{{ end }}
+            />
+            I'm happy to be a traitor
+            {{ if and .Saved (not .Player.OptedOut) }}<span class="saved">✓ saved</span>{{ end }}
+          </label>
+          <label class="option">
+            <input
+              type="radio"
+              name="choice"
+              value="out"
+              onchange="this.form.submit()"
+              {{ if .Player.OptedOut }}checked{{ end }}
+            />
+            Please don't make me a traitor
+            {{ if and .Saved .Player.OptedOut }}<span class="saved">✓ saved</span>{{ end }}
+          </label>
+          <noscript><button class="btn" type="submit">save</button></noscript>
+        </form>
+        {{ if .Saved }}
+        <script>
+          // drop ?saved so a reload or bookmark doesn't show it again
+          history.replaceState(null, "", location.pathname);
+        </script>
+        {{ end }}
+        <p class="dim">
+          Roles haven't been assigned yet, you can change your choice until they
+          are.
+        </p>
+      </section>
+    </main>
+{{ template "foot" "roles not assigned" }}{{ end }}

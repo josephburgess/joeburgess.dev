@@ -16,6 +16,7 @@ import (
 	"github.com/josephburgess/joeburgess.dev/internal/services/spotify"
 	"github.com/josephburgess/joeburgess.dev/internal/services/weather"
 	"github.com/josephburgess/joeburgess.dev/internal/templates"
+	"github.com/josephburgess/joeburgess.dev/internal/traitors"
 )
 
 func main() {
@@ -47,6 +48,11 @@ func main() {
 		logging.Error("Failed to create blog", err)
 	}
 
+	game, err := traitors.Open(cfg.TraitorsFile)
+	if err != nil {
+		logging.Error("Failed to open traitors game", err)
+	}
+
 	tmplRenderer := templates.NewRenderer()
 	dataUpdater := templates.NewDataUpdater(
 		githubService,
@@ -68,7 +74,7 @@ func main() {
 		}
 	}()
 
-	r := api.Setup(tmplRenderer, dataUpdater, blog)
+	r := api.Setup(tmplRenderer, dataUpdater, blog, game)
 
 	logging.Info("Server starting on %s", cfg.ServerAddress)
 	if err := r.ListenAndServe(); err != nil {

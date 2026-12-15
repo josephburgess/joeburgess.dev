@@ -362,3 +362,88 @@ body.allcaps {
 .seg-404 {
   background: var(--love);
 }
+
+/* traitors */
+
+.traitors .err {
+  color: var(--love);
+}
+
+.traitors input[type="text"],
+.btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--overlay);
+}
+
+.traitors input[type="text"]:focus {
+  outline: none;
+  border-color: var(--iris);
+}
+
+.btn {
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--iris);
+}
+
+.join {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.join input {
+  flex: 1 1 16ch;
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1px solid var(--overlay);
+  cursor: pointer;
+}
+
+.option:has(:checked) {
+  border-color: var(--iris);
+}
+
+.option input {
+  accent-color: var(--iris);
+}
+
+.seg-traitors {
+  background: var(--love);
+}
+
+.slug {
+  color: var(--iris);
+}
+
+.saved {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--foam);
+  animation: fade-out 0.6s ease 2.5s forwards;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
