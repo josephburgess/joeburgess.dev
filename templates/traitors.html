@@ -182,20 +182,30 @@
       </div>
 
       <section>
-        <h2>Players ({{ len .Names }})</h2>
-        {{ if .Names }}
+        <h2>Players ({{ len .Players }})</h2>
+        {{ if .Players }}
         <ul class="players">
-          {{ range .Names }}
+          {{ range .Players }}
           <li>
-            <span>{{ . }}</span>
-            {{ if not $.Drawn }}
-            <form method="post">
-              <input type="hidden" name="name" value="{{ . }}" />
-              <button class="btn btn-small" name="action" value="remove">
-                remove
+            <span>{{ .Name }}</span>
+            <div class="actions">
+              <button
+                class="btn btn-small"
+                type="button"
+                data-token="{{ .Token }}"
+                onclick="copyLink(this)"
+              >
+                copy link
               </button>
-            </form>
-            {{ end }}
+              {{ if not $.Drawn }}
+              <form method="post">
+                <input type="hidden" name="name" value="{{ .Name }}" />
+                <button class="btn btn-small" name="action" value="remove">
+                  remove
+                </button>
+              </form>
+              {{ end }}
+            </div>
           </li>
           {{ end }}
         </ul>
@@ -237,5 +247,14 @@
         {{ with .Error }}<p class="err">{{ . }}</p>{{ end }}
       </section>
     </main>
+    <script>
+      async function copyLink(btn) {
+        await navigator.clipboard.writeText(
+          location.origin + "/traitors/" + btn.dataset.token,
+        );
+        btn.textContent = "copied";
+        setTimeout(() => (btn.textContent = "copy link"), 1500);
+      }
+    </script>
 {{ template "poll" }}
 {{ if .Drawn }}{{ template "foot" "roles assigned" }}{{ else }}{{ template "foot" "roles not assigned" }}{{ end }}{{ end }}

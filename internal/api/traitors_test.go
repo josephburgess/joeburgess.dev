@@ -263,14 +263,14 @@ func TestTraitorsResets(t *testing.T) {
 	req = httptest.NewRequest("POST", "/traitors/admin/secret", strings.NewReader("action=remove&name=Joe+D"))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	handler.ServeHTTP(httptest.NewRecorder(), req)
-	if got := game.Names(); len(got) != 2 || got[0] != "James" || got[1] != "Imogen" {
+	if got := game.Players(); len(got) != 2 || got[0].Name != "James" || got[1].Name != "Imogen" {
 		t.Errorf("after remove: got %v, want [James Imogen]", got)
 	}
 
 	req = httptest.NewRequest("POST", "/traitors/admin/secret", strings.NewReader("action=reset"))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	handler.ServeHTTP(httptest.NewRecorder(), req)
-	if got := game.Names(); len(got) != 0 {
+	if got := game.Players(); len(got) != 0 {
 		t.Errorf("after full reset: got %v, want no players", got)
 	}
 }

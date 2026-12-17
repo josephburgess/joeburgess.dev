@@ -151,15 +151,11 @@ func (s *Store) Role(token string) Role {
 	return role
 }
 
-func (s *Store) Names() []string {
+func (s *Store) Players() []Player {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	names := make([]string, len(s.state.Players))
-	for i, p := range s.state.Players {
-		names[i] = p.Name
-	}
-	return names
+	return slices.Clone(s.state.Players)
 }
 
 func (s *Store) Drawn() bool {

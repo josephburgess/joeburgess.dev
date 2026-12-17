@@ -35,9 +35,9 @@ type playerPage struct {
 }
 
 type adminPage struct {
-	Names []string
-	Drawn bool
-	Error string
+	Players []traitors.Player
+	Drawn   bool
+	Error   string
 }
 
 var traitorsTemplate = sync.OnceValues(func() (*template.Template, error) {
@@ -124,7 +124,7 @@ func (h *TraitorsHandler) HandleAdmin(w http.ResponseWriter, r *http.Request) {
 		NotFound(w, r)
 		return
 	}
-	renderTraitors(w, http.StatusOK, "admin", adminPage{Names: h.game.Names(), Drawn: h.game.Drawn()})
+	renderTraitors(w, http.StatusOK, "admin", adminPage{Players: h.game.Players(), Drawn: h.game.Drawn()})
 }
 
 func (h *TraitorsHandler) HandleAdminAction(w http.ResponseWriter, r *http.Request) {
@@ -162,7 +162,7 @@ func (h *TraitorsHandler) HandleAdminAction(w http.ResponseWriter, r *http.Reque
 		http.Error(w, "could not save", http.StatusInternalServerError)
 		return
 	}
-	renderTraitors(w, http.StatusConflict, "admin", adminPage{Names: h.game.Names(), Drawn: h.game.Drawn(), Error: msg})
+	renderTraitors(w, http.StatusConflict, "admin", adminPage{Players: h.game.Players(), Drawn: h.game.Drawn(), Error: msg})
 }
 
 // disable admin page if key is empty
